@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circle Social</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  color: #182033;
+}
+
+header {
+  background: white;
+  padding: 15px 20px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  color: #635bff;
+}
+
+.search {
+  flex: 1;
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  border-radius: 25px;
+}
+
+nav button,
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 13px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+nav button {
+  background: #eeeefe;
+  color: #5148db;
+}
+
+.primary {
+  background: #635bff;
+  color: white;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  padding: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e1e4ec;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #ffd8e2;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+
+.big-avatar {
+  width: 90px;
+  height: 90px;
+  font-size: 45px;
+}
+
+.name {
+  font-weight: bold;
+}
+
+.muted {
+  color: #70788a;
+}
+
+textarea {
+  width: 100%;
+  min-height: 90px;
+  margin: 15px 0;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid #eee;
+}
+
+.hidden {
+  display: none;
+}
+
+.message {
+  padding: 11px 14px;
+  background: #eef0f5;
+  border-radius: 15px;
+  margin: 8px 0;
+  max-width: 75%;
+}
+
+.message.me {
+  margin-left: auto;
+  background: #eeeefe;
+}
+
+.message-box {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.message-box input {
+  flex: 1;
+  padding: 11px;
+  border: 1px solid #ddd;
+  border-radius: 22px;
+}
+
+.avatar-choice {
+  font-size: 28px;
+  background: #f1f2f6;
+  margin: 5px;
+}
+
+.avatar-choice.selected {
+  outline: 3px solid #635bff;
+}
+
+@media(max-width:700px) {
+  header {
+    flex-wrap: wrap;
+  }
+
+  nav {
+    width: 100%;
+    display: flex;
+    gap: 5px;
+  }
+
+  nav button {
+    flex: 1;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Circle</div>
+
+  <input
+    id="search"
+    class="search"
+    placeholder="Search people..."
+  >
+
+  <nav>
+    <button onclick="showPage('home')">Home</button>
+    <button onclick="showPage('people')">People</button>
+    <button onclick="showPage('messages')">Messages</button>
+    <button onclick="showPage('profile')">Profile</button>
+  </nav>
+</header>
+
+<div class="container">
+
+<!-- HOME -->
+
+<section id="home">
+
+<div class="grid">
+
+<main>
+
+<div class="card">
+
+<div class="profile">
+
+<div id="myAvatar" class="avatar">
+🙂
+</div>
+
+<div>
+<div id="myName" class="name">
+Joshua
+</div>
+
+<div class="muted">
+Share something with your friends
+</div>
+</div>
+
+</div>
+
+<textarea
+id="postText"
+placeholder="What's happening?"
+></textarea>
+
+<button
+class="primary"
+onclick="createPost()"
+>
+Post
+</button>
+
+</div>
+
+<div id="feed"></div>
+
+</main>
+
+
+<aside>
+
+<div class="card">
+
+<h3>
+People you may know
+</h3>
+
+<div id="suggestions"></div>
+
+</div>
+
+</aside>
+
+</div>
+
+</section>
+
+
+<!-- PEOPLE -->
+
+<section id="people" class="hidden">
+
+<div class="card">
+
+<h2>
+Find people
+</h2>
+
+<input
+id="peopleSearch"
+class="search"
+placeholder="Search names..."
+>
+
+<div id="peopleList"></div>
+
+</div>
+
+</section>
+
+
+<!-- MESSAGES -->
+
+<section id="messages" class="hidden">
+
+<div class="card">
+
+<h2>
+Messages
+</h2>
+
+<div id="messageTabs"></div>
+
+<div id="chat"></div>
+
+</div>
+
+</section>
+
+
+<!-- PROFILE -->
+
+<section id="profile" class="hidden">
+
+<div class="card">
+
+<div class="profile">
+
+<div
+id="profileAvatar"
+class="avatar big-avatar"
+>
+🙂
+</div>
+
+<div>
+
+<h2 id="profileName">
+Joshua
+</h2>
+
+<div class="muted">
+My profile
+</div>
+
+</div>
+
+</div>
+
+<hr>
+
+<h3>
+Choose your avatar
+</h3>
+
+<div id="avatarChoices"></div>
+
+<h3>
+Display name
+</h3>
+
+<input
+id="nameInput"
+class="search"
+placeholder="Your name"
+>
+
+<br><br>
+
+<button
+class="primary"
+onclick="saveProfile()"
+>
+Save profile
+</button>
+
+</div>
+
+</section>
+
+</div>
+
+
+<script>
+
+const people = [
+
+["Alex","😎"],
+["Jamie","🦊"],
+["Taylor","🌟"],
+["Jordan","🚀"],
+["Sam","🎧"],
+["Riley","🐼"],
+["Casey","🦄"],
+["Morgan","🎨"]
+
+];
+
+
+let data =
+JSON.parse(localStorage.getItem("circleData")) ||
+{
+
+name: "Joshua",
+
+avatar: "🙂",
+
+friends: [
+"Alex",
+"Jamie"
+],
+
+posts: [
+
+{
+name:"Alex",
+avatar:"😎",
+text:"Hey everyone! 👋",
+likes:3
+},
+
+{
+name:"Jamie",
+avatar:"🦊",
+text:"I just joined Circle!",
+likes:7
+}
+
+],
+
+messages: {
+
+Alex: [
+{
+text:"Hey! Welcome to Circle 👋",
+me:false
+}
+],
+
+Jamie: [
+{
+text:"Hi Joshua!",
+me:false
+}
+]
+
+}
+
+};
+
+
+let selectedFriend = "Alex";
+
+
+function saveData() {
+
+localStorage.setItem(
+"circleData",
+JSON.stringify(data)
+);
+
+}
+
+
+function escapeText(text) {
+
+return text
+.replaceAll("&","&amp;")
+.replaceAll("<","&lt;")
+.replaceAll(">","&gt;")
+.replaceAll('"',"&quot;")
+.replaceAll("'","&#039;");
+
+}
+
+
+function render() {
+
+document.getElementById("myName").textContent =
+data.name;
+
+document.getElementById("myAvatar").textContent =
+data.avatar;
+
+document.getElementById("profileName").textContent =
+data.name;
+
+document.getElementById("profileAvatar").textContent =
+data.avatar;
+
+document.getElementById("nameInput").value =
+data.name;
+
+renderFeed();
+renderPeople();
+renderSuggestions();
+renderMessages();
+renderAvatars();
+
+}
+
+
+function renderFeed() {
+
+const feed =
+document.getElementById("feed");
+
+feed.innerHTML = data.posts.map(
+(post,index) => `
+
+<div class="card">
+
+<div class="profile">
+
+<div class="avatar">
+${post.avatar}
+</div>
+
+<div>
+
+<div class="name">
+${escapeText(post.name)}
+</div>
+
+<div class="muted">
+Just now
+</div>
+
+</div>
+
+</div>
+
+<p>
+${escapeText(post.text)}
+</p>
+
+<button onclick="likePost(${index})">
+❤️ ${post.likes}
+</button>
+
+</div>
+
+`
+).join("");
+
+}
+
+
+function createPost() {
+
+const input =
+document.getElementById("postText");
+
+const text =
+input.value.trim();
+
+if (!text) return;
+
+data.posts.unshift({
+
+name:data.name,
+
+avatar:data.avatar,
+
+text:text,
+
+likes:0
+
+});
+
+input.value = "";
+
+saveData();
+
+renderFeed();
+
+}
+
+
+function likePost(index) {
+
+data.posts[index].likes++;
+
+saveData();
+
+renderFeed();
+
+}
+
+
+function personHTML(person) {
+
+const name = person[0];
+const avatar = person[1];
+
+const isFriend =
+data.friends.includes(name);
+
+return `
+
+<div class="person">
+
+<div class="profile">
+
+<div class="avatar">
+${avatar}
+</div>
+
+<div>
+
+<div class="name">
+${name}
+</div>
+
+<div class="muted">
+Circle member
+</div>
+
+</div>
+
+</div>
+
+<button
+class="${isFriend ? '' : 'primary'}"
+onclick="toggleFriend('${name}')"
+>
+
+${isFriend ? "Friends" : "Add"}
+
+</button>
+
+</div>
+
+`;
+
+}
+
+
+function renderPeople() {
+
+const query =
+(
+document.getElementById("peopleSearch").value ||
+document.getElementById("search").value ||
+""
+).toLowerCase();
+
+const list =
+people.filter(
+person =>
+person[0]
+.toLowerCase()
+.includes(query)
+);
+
+document.getElementById("peopleList")
+.innerHTML =
+list.map(personHTML).join("");
+
+}
+
+
+function renderSuggestions() {
+
+const suggestions =
+people
+.filter(person =>
+!data.friends.includes(person[0])
+)
+.slice(0,5);
+
+document.getElementById("suggestions")
+.innerHTML =
+suggestions.map(personHTML).join("");
+
+}
+
+
+function toggleFriend(name) {
+
+if (data.friends.includes(name)) {
+
+data.friends =
+data.friends.filter(
+friend => friend !== name
+);
+
+} else {
+
+data.friends.push(name);
+
+if (!data.messages[name]) {
+
+data.messages[name] = [];
+
+}
+
+selectedFriend = name;
+
+}
+
+saveData();
+
+render();
+
+}
+
+
+function renderMessages() {
+
+const tabs =
+document.getElementById("messageTabs");
+
+tabs.innerHTML =
+data.friends.map(
+name => `
+
+<button
+class="${selectedFriend === name ? 'primary' : ''}"
+onclick="selectFriend('${name}')"
+>
+
+${name}
+
+</button>
+
+`
+).join("");
+
+
+const chat =
+document.getElementById("chat");
+
+
+if (!data.friends.includes(selectedFriend)) {
+
+chat.innerHTML =
+"<p class='muted'>Add someone to start messaging.</p>";
+
+return;
+
+}
+
+
+const messages =
+data.messages[selectedFriend] || [];
+
+
+chat.innerHTML = `
+
+<div class="profile">
+
+<div class="avatar">
+
+${
+people.find(
+p => p[0] === selectedFriend
+)?.[1] || "👤"
+}
+
+</div>
+
+<div class="name">
+${selectedFriend}
+</div>
+
+</div>
+
+<br>
+
+<div>
+
+${messages.map(
+message => `
+
+<div class="
+message
+${message.me ? "me" : ""}
+">
+
+${escapeText(message.text)}
+
+</div>
+
+`
+).join("")}
+
+</div>
+
+<div class="message-box">
+
+<input
+id="messageInput"
+placeholder="Message ${selectedFriend}..."
+onkeydown="if(event.key==='Enter') sendMessage()"
+>
+
+<button
+class="primary"
+onclick="sendMessage()"
+>
+Send
+</button>
+
+</div>
+
+`;
+
+}
+
+
+function selectFriend(name) {
+
+selectedFriend = name;
+
+renderMessages();
+
+}
+
+
+function sendMessage() {
+
+const input =
+document.getElementById("messageInput");
+
+const text =
+input.value.trim();
+
+if (!text) return;
+
+if (!data.messages[selectedFriend]) {
+
+data.messages[selectedFriend] = [];
+
+}
+
+data.messages[selectedFriend].push({
+
+text:text,
+
+me:true
+
+});
+
+saveData();
+
+renderMessages();
+
+}
+
+
+function renderAvatars() {
+
+const avatars = [
+
+"🙂",
+"😎",
+"🦊",
+"🌟",
+"🚀",
+"🎧",
+"🐼",
+"🦄",
+"🎨",
+"🐱",
+"🤖",
+"🐸"
+
+];
+
+document.getElementById("avatarChoices")
+.innerHTML =
+avatars.map(
+avatar => `
+
+<button
+class="avatar-choice
+${data.avatar === avatar ? "selected" : ""}"
+onclick="chooseAvatar('${avatar}')"
+>
+
+${avatar}
+
+</button>
+
+`
+).join("");
+
+}
+
+
+function chooseAvatar(avatar) {
+
+data.avatar = avatar;
+
+saveData();
+
+render();
+
+}
+
+
+function saveProfile() {
+
+const name =
+document.getElementById("nameInput")
+.value.trim();
+
+if (name) {
+
+data.name = name;
+
+}
+
+saveData();
+
+render();
+
+alert("Profile saved!");
+
+}
+
+
+function showPage(page) {
+
+document
+.querySelectorAll("section")
+.forEach(section =>
+section.classList.add("hidden")
+);
+
+document
+.getElementById(page)
+.classList.remove("hidden");
+
+if (page === "messages") {
+
+renderMessages();
+
+}
+
+}
+
+
+document
+.getElementById("search")
+.addEventListener(
+"input",
+renderPeople
+);
+
+document
+.getElementById("peopleSearch")
+.addEventListener(
+"input",
+renderPeople
+);
+
+
+render();
+
+showPage("home");
+
+</script>
+
+</body>
+</html>
